@@ -1006,7 +1006,7 @@ document.addEventListener("click",ev=>{
       if(e){v.est={uni:uni,cr:e.cr,name:e.name,ec:e.ec,found:true};v.gov=e.gov;UI.emsg={k:"good",t:"وُجدت المنشأة وعُبئت بياناتها."};}
       else{v.est.found=false;UI.emsg={k:"info",t:uni?"منشأة غير مسجلة. أكمل رقم السجل التجاري والاسم والمحافظة والفئة، وتُحفظ للزيارات القادمة.":"اكتب رقم السجل الموحد ثم اضغط بحث."};}save();break;}
     case "sort":UI.sort=UI.sort.k===d.v?{k:d.v,d:-UI.sort.d}:{k:d.v,d:1};break;
-    case "vsave":{const v=curVisit();v.est.uni=digits(v.est.uni);v.est.cr=digits(v.est.cr);
+    case "vsave":{flushPrices();const v=curVisit();v.est.uni=digits(v.est.uni);v.est.cr=digits(v.est.cr);
       if(!v.est.uni||!v.est.name||!v.gov||!v.est.ec){UI.emsg={k:"warn",t:"أكمل رقم السجل الموحد واسم المنشأة والمحافظة وفئة المنشأة قبل الحفظ."};window.scrollTo(0,0);break;}
       if(!Object.keys(v.entries).length){UI.emsg={k:"warn",t:"لم يُدخل أي سعر بعد."};break;}
       {buildRef(v.id);const no=Object.keys(v.entries).filter(k=>oddOf(+k,v.entries[k].p)).length;if(no&&UI.oddOk!==v.id){UI.oddOk=v.id;UI.emsg={k:"warn",t:"يوجد "+no+" سعر غير معتاد (معلّم بالأحمر في الجدول). راجعها، ثم اضغط حفظ مرة أخرى للإرسال."};window.scrollTo(0,0);break;}}
@@ -1061,7 +1061,7 @@ document.addEventListener("click",ev=>{
 });
 document.addEventListener("change",ev=>{
   const t=ev.target,c=t.dataset.ch;if(!c)return;
-  if(c==="price"){const v=curVisit(),pid=+t.dataset.p,val=parseFloat(digits(t.value,true));if(val>0)v.entries[pid]={p:val};else delete v.entries[pid];autoSave();refreshRow(pid);return;}
+  if(c==="price"){setPrice(t);autoSave();refreshRow(+t.dataset.p);return;}
   if(c==="vg"){curVisit().gov=t.value;autoSave();return;}
   if(c==="ve"){curVisit().est.ec=t.value;autoSave();return;}
   if(c==="auto"){S.autosave=t.checked;save(true);return;}
@@ -1083,8 +1083,11 @@ document.addEventListener("change",ev=>{
   else if(c==="xt")UI.xt=t.value;
   render();
 });
+function setPrice(t){const v=curVisit();if(!v)return;const pid=+t.dataset.p,val=parseFloat(digits(t.value,true));if(val>0)v.entries[pid]={p:val};else delete v.entries[pid];const c=document.getElementById("vcount");if(c)c.textContent=Object.keys(v.entries).length;}
+function flushPrices(){document.querySelectorAll('input[data-ch="price"]').forEach(setPrice);}
 document.addEventListener("input",ev=>{
-  const t=ev.target,k=t.dataset.in;if(!k)return;
+  const t=ev.target;if(t.dataset.ch==="price"){setPrice(t);autoSave();return;}
+  const k=t.dataset.in;if(!k)return;
   if(k==="np"){UI.np[t.dataset.c][t.dataset.f]=t.value;return;}
   if(k==="vf"){curVisit().est[t.dataset.f]=t.value;autoSave();return;}
   if(k==="sup"){const v=curVisit(),c=t.dataset.c,i=+t.dataset.i;v.sup[c]=v.sup[c]||[{},{},{}];while(v.sup[c].length<3)v.sup[c].push({});v.sup[c][i][t.dataset.f]=t.value;save();return;}
