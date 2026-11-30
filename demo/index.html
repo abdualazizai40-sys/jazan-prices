@@ -481,8 +481,8 @@ function visitView(){
   if(cat!=="all"){
     const c=+cat, np=UI.np[c];
     h+='<div class="card"><h2>'+esc(CATS[c].name)+': إضافات</h2>'+(np?'<div class="addbox" style="margin:0"><b>منتج غير مسجل</b><div class="form"><label for="npn-'+c+'">اسم المنتج<input id="npn-'+c+'" type="text" data-in="np" data-c="'+c+'" data-f="n" value="'+esc(np.n||"")+'"></label><label for="npb-'+c+'">العلامة التجارية<input id="npb-'+c+'" type="text" data-in="np" data-c="'+c+'" data-f="b" value="'+esc(np.b||"")+'"></label>'+
-      '<label for="nps-'+c+'">الكمية<input id="nps-'+c+'" type="number" inputmode="decimal" min="0" step="any" data-in="np" data-c="'+c+'" data-f="s" value="'+esc(np.s||"")+'"></label><label for="npu-'+c+'">الوحدة<select id="npu-'+c+'" data-ch="npu" data-c="'+c+'">'+UNITS.map(u=>'<option'+(np.u===u?" selected":"")+'>'+u+'</option>').join("")+'</select></label>'+
-      '<label for="npp-'+c+'">السعر<input id="npp-'+c+'" type="number" inputmode="decimal" min="0" step="any" data-in="np" data-c="'+c+'" data-f="p" value="'+esc(np.p||"")+'"></label></div>'+(np.err?'<div class="note warn">'+esc(np.err)+'</div>':'')+
+      '<label for="nps-'+c+'">الكمية<input id="nps-'+c+'" type="text" inputmode="decimal" autocomplete="off" dir="ltr" data-in="np" data-c="'+c+'" data-f="s" value="'+esc(np.s||"")+'"></label><label for="npu-'+c+'">الوحدة<select id="npu-'+c+'" data-ch="npu" data-c="'+c+'">'+UNITS.map(u=>'<option'+(np.u===u?" selected":"")+'>'+u+'</option>').join("")+'</select></label>'+
+      '<label for="npp-'+c+'">السعر<input id="npp-'+c+'" type="text" inputmode="decimal" autocomplete="off" dir="ltr" data-in="np" data-c="'+c+'" data-f="p" value="'+esc(np.p||"")+'"></label></div>'+(np.err?'<div class="note warn">'+esc(np.err)+'</div>':'')+
       '<div class="row"><button class="btn sm" data-act="npsave" data-c="'+c+'">حفظ المنتج وسعره</button><button class="btn ghost sm" data-act="npcancel" data-c="'+c+'">إلغاء</button></div><p class="muted">يُحفظ بانتظار اعتماد المشرف.</p></div>':'<button class="btn ghost sm" style="align-self:flex-start" data-act="npopen" data-c="'+c+'">+ إضافة منتج غير مسجل</button>');
     const sp3=(v.sup[c]||[]).slice();while(sp3.length<3)sp3.push({});
     h+='<div class="supbox" style="margin:0"><b>موردو هذا الصنف في المنشأة</b><p class="muted">حتى ثلاثة موردين: الاسم والمنطقة.</p>'+sp3.slice(0,3).map((x,i)=>'<div class="suprow"><label class="sr" for="sn-'+c+'-'+i+'">اسم المورد '+(i+1)+'</label><input id="sn-'+c+'-'+i+'" type="text" list="supnames" placeholder="اسم المورد '+(i+1)+'" data-in="sup" data-c="'+c+'" data-i="'+i+'" data-f="n" value="'+esc(x.n||"")+'"><label class="sr" for="sr-'+c+'-'+i+'">منطقة المورد '+(i+1)+'</label><input id="sr-'+c+'-'+i+'" type="text" list="supregs" placeholder="المنطقة" data-in="sup" data-c="'+c+'" data-i="'+i+'" data-f="r" value="'+esc(x.r||"")+'"></div>').join("")+'</div></div>';
@@ -546,7 +546,7 @@ function sumTab(){
 function prow(v,p){
   const e=v.entries[p.id], up=e?upTxt(p,e.p):"", od=e?oddOf(p.id,e.p):null;
   return '<tr id="row-'+p.id+'"'+(e?' class="done'+(od?' odd':'')+'"':'')+'><td class="pname">'+esc(p.n)+' '+esc(p.s!=null?sizeTxt(p):p.l)+(p.st==="pending"?' <span class="pill warn">جديد</span>':'')+'</td><td class="mono">'+(p.s!=null?Number(p.s).toFixed(2):esc(p.l||"—"))+'</td><td>'+esc(p.u||"—")+'</td>'+
-    '<td class="pcell"><input type="number" inputmode="decimal" min="0" step="any" id="pr-'+p.id+'" data-ch="price" data-p="'+p.id+'" placeholder="0" aria-label="سعر '+esc(p.n+" "+sizeTxt(p))+'" value="'+(e?e.p:"")+'">'+(up?'<small class="up">'+up+'</small>':'')+(od?'<small class="oddm">'+oddTxt(od)+'</small>':'')+'</td></tr>';
+    '<td class="pcell"><input type="text" inputmode="decimal" autocomplete="off" dir="ltr" id="pr-'+p.id+'" data-ch="price" data-p="'+p.id+'" placeholder="0" aria-label="سعر '+esc(p.n+" "+sizeTxt(p))+'" value="'+(e?e.p:"")+'">'+(up?'<small class="up">'+up+'</small>':'')+(od?'<small class="oddm">'+oddTxt(od)+'</small>':'')+'</td></tr>';
 }
 /* ---------- الفلاتر ---------- */
 function filters(){
@@ -831,7 +831,7 @@ async function exportEmp(){
 
 /* ---------- العرض والأحداث ---------- */
 const IC={logout:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h5v16h-5"/><path d="M10 16l-4-4 4-4M6 12h10"/></svg>'};
-function digits(x,keepDot){return String(x||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(keepDot?/[^\d.]/g:/\D/g,"");}
+function digits(x,keepDot){return String(x||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/٫/g,".").replace(keepDot?/[,،]/g:/^$/,keepDot?".":"").replace(keepDot?/[^\d.]/g:/\D/g,"");}
 function grabLoc(v){try{if(!navigator.geolocation)return;navigator.geolocation.getCurrentPosition(p=>{v.loc={lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy),src:"gps",t:Date.now()};save();if(UI.visit===v.id)render();},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});}catch(e){}}
 function locOf(v){if(v.loc&&v.loc.lat)return v.loc;const c=GC[v.gov];return c?{lat:c[0],lng:c[1],src:"approx"}:null;}
 const locSrc=l=>!l?"—":l.src==="gps"?"GPS"+(l.acc?" (±"+l.acc+" م)":""):l.src==="demo"?"تجريبي":"تقريبي (مركز المحافظة)";
@@ -871,7 +871,7 @@ document.addEventListener("click",ev=>{
     case "cat":UI.open=UI.open===+d.c?null:+d.c;break;
     case "npopen":UI.np[d.c]={u:"كجم"};break;
     case "npcancel":delete UI.np[d.c];break;
-    case "npsave":{const c=+d.c,np=UI.np[c],nm=(np.n||"").trim(),pr=parseFloat(np.p),sz=parseFloat(np.s);
+    case "npsave":{const c=+d.c,np=UI.np[c],nm=(np.n||"").trim(),pr=parseFloat(digits(np.p,true)),sz=parseFloat(digits(np.s,true));
       if(!nm||!(pr>0)){np.err="اكتب اسم المنتج وسعره على الأقل.";break;}
       const dup=S.products.find(p=>p.c===c&&p.st!=="rejected"&&norm(p.n)===norm(nm)&&(p.s===(sz>0?sz:null)));
       const v=curVisit();let id;
